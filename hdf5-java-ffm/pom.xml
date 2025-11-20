@@ -20,6 +20,31 @@
     <build>
         <plugins>
             <plugin>
+                <groupId>io.github.coffeelibs</groupId>
+                <artifactId>jextract-maven-plugin</artifactId>
+                <version>0.4.3</version>
+                <configuration>
+                    <executable>${project.basedir}/../jextract-25/bin/jextract.bat</executable>
+                    <headerSearchPaths>D:\c\hdf5\src</headerSearchPaths>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>jextract</id>
+                        <goals>
+                            <goal>sources</goal>
+                        </goals>
+                        <configuration>
+                            <headerFile>D:\c\hdf5\src\H5public.h</headerFile>
+                            <libraries>
+                                <library>${project.basedir}/../natives/windows-x86_64/hdf5.dll</library>
+                                <library>${project.basedir}/../natives/windows-x86_64/hdf5_java.dll</library>
+                            </libraries>
+                            <targetPackage>org.hdfgroup.javahdf5</targetPackage>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-assembly-plugin</artifactId>
                 <version>3.7.1</version>
