@@ -11,6 +11,7 @@
 
     <modules>
         <module>hdf5-java-examples</module>
+        <module>hdf5-java-ffm</module>
         <module>hdf5-java-jni</module>
     </modules>
 </project>
