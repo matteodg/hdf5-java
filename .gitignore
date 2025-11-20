@@ -1,0 +1,14 @@
+# Maven
+target/
+
+# IntelliJ
+.idea/
+
+# Visual Studio Code
+.settings/
+
+# Eclipse
+.project
+.classpath
+.factorypath
+
