@@ -13,6 +13,7 @@
 package hdf.hdf5lib;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -57,6 +58,7 @@ import hdf.hdf5lib.structs.H5O_info_t;
 import hdf.hdf5lib.structs.H5O_native_info_t;
 import hdf.hdf5lib.structs.H5O_token_t;
 
+import org.scijava.nativelib.NativeLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -307,70 +309,12 @@ public class H5 implements java.io.Serializable {
         if (isLibraryLoaded)
             return;
 
-        // first try loading library by name from user supplied library path
-        s_libraryName     = System.getProperty(H5_LIBRARY_NAME_PROPERTY_KEY, null);
-        String mappedName = null;
-        if ((s_libraryName != null) && (s_libraryName.length() > 0)) {
-            try {
-                mappedName = System.mapLibraryName(s_libraryName);
-                System.loadLibrary(s_libraryName);
-                isLibraryLoaded = true;
-            }
-            catch (Throwable err) {
-                err.printStackTrace();
-                isLibraryLoaded = false;
-            }
-            finally {
-                log.info("HDF5 library: " + s_libraryName);
-                log.debug(" resolved to: " + mappedName + "; ");
-                log.info((isLibraryLoaded ? "" : " NOT") + " successfully loaded from system property");
-            }
-        }
-
-        if (!isLibraryLoaded) {
-            // else try loading library via full path
-            String filename = System.getProperty(H5PATH_PROPERTY_KEY, null);
-            if ((filename != null) && (filename.length() > 0)) {
-                File h5dll = new File(filename);
-                if (h5dll.exists() && h5dll.canRead() && h5dll.isFile()) {
-                    try {
-                        System.load(filename);
-                        isLibraryLoaded = true;
-                    }
-                    catch (Throwable err) {
-                        err.printStackTrace();
-                        isLibraryLoaded = false;
-                    }
-                    finally {
-                        log.info("HDF5 library: ");
-                        log.debug(filename);
-                        log.info((isLibraryLoaded ? "" : " NOT") + " successfully loaded.");
-                    }
-                }
-                else {
-                    isLibraryLoaded = false;
-                    throw(new UnsatisfiedLinkError("Invalid HDF5 library, " + filename));
-                }
-            }
-        }
-
-        // else load standard library
-        if (!isLibraryLoaded) {
-            try {
-                s_libraryName = "hdf5_java";
-                mappedName    = System.mapLibraryName(s_libraryName);
-                System.loadLibrary("hdf5_java");
-                isLibraryLoaded = true;
-            }
-            catch (Throwable err) {
-                err.printStackTrace();
-                isLibraryLoaded = false;
-            }
-            finally {
-                log.info("HDF5 library: " + s_libraryName);
-                log.debug(" resolved to: " + mappedName + "; ");
-                log.info((isLibraryLoaded ? "" : " NOT") + " successfully loaded from java.library.path");
-            }
+        try {
+            NativeLoader.loadLibrary("hdf5");
+            NativeLoader.loadLibrary("hdf5_java");
+            isLibraryLoaded = true;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
 
         /* Important! Exit quietly */
